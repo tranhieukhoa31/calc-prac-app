@@ -428,6 +428,7 @@ body {
     <div class="student-bar">
       <label for="studentId">Name or ID</label>
       <input type="text" id="studentId" placeholder="e.g. Alice">
+      <div id="testModeNote" style="margin-top:4px;font-size:10px;color:var(--ink2);display:none;">Test mode &mdash; attempts are not saved.</div>
       <div id="switchIdentityRow" style="margin-top:4px;font-size:10px;color:var(--ink3);display:none;">
         Not you? <a href="#" id="switchIdentityLink" style="color:var(--accent);text-decoration:none;">Switch</a>
       </div>
@@ -691,7 +692,9 @@ async function loadNextProblem() {
   // A recorded attempt changes the student's mastery, so the recommender's output
   // changes on its own and old skips no longer need excluding. Otherwise the
   // student is skipping this problem: remember it.
-  if (answered) {
+  // (Test users log nothing, so their answered problems must be skipped too, or the
+  // recommender — whose state never changes for them — would serve the same one again.)
+  if (answered && !isTestUser()) {
     skippedIds.clear();
   } else if (previousProblemId) {
     skippedIds.add(previousProblemId);
@@ -984,6 +987,10 @@ function toggleAnswer() {
 // still counts as one person rather than a fresh guest each time.
 const STORAGE_KEY = 'calc_practice_student_id';
 
+// Names that are for testing the site: their attempts are never sent to the server
+// and the name is never remembered between visits. (The server ignores them too.)
+const NO_LOG_IDS = ['test'];
+
 // Normalise a typed name: trim, collapse extra spaces, consistent capitalisation.
 // This prevents "Ha Phan", "ha phan", and "Ha  Phan" from being treated as
 // three different students.
@@ -998,7 +1005,9 @@ async function resolveStudentId() {
   const typed = normalizeName(typedRaw);
 
   if (typed) {
-    localStorage.setItem(STORAGE_KEY, typed);
+    // A test name is session-only: remembering it would silently stop logging a real
+    // student who later uses the same (shared) browser.
+    if (!NO_LOG_IDS.includes(typed)) localStorage.setItem(STORAGE_KEY, typed);
     return typed;
   }
 
@@ -1027,9 +1036,18 @@ async function resolveStudentId() {
 function restoreSavedIdentity() {
   const stored = localStorage.getItem(STORAGE_KEY);
   const input = document.getElementById('studentId');
+  if (stored && NO_LOG_IDS.includes(stored)) {   // left over from an earlier test session
+    localStorage.removeItem(STORAGE_KEY);
+    return;
+  }
   if (stored && input && !input.value) {
     input.value = stored;
   }
+}
+
+function isTestUser() {
+  const input = document.getElementById('studentId');
+  return !!input && NO_LOG_IDS.includes(normalizeName(input.value));
 }
 
 // Let a student on a shared device switch to a different identity.
@@ -1078,6 +1096,13 @@ async function recordAttempt(correct) {
 
   // POST to Flask server
   const statusEl = document.getElementById('saveStatus');
+  if (NO_LOG_IDS.includes(studentId)) {
+    if (statusEl) {
+      statusEl.textContent = 'Test mode — not saved';
+      statusEl.className   = 'save-status';
+    }
+    return;
+  }
   try {
     const res = await fetch(`${SERVER_URL}/attempt`, {
       method:  'POST',
@@ -1225,6 +1250,8 @@ function updateSwitchIdentityVisibility() {
   if (row && input) {
     row.style.display = input.value.trim() ? 'block' : 'none';
   }
+  const note = document.getElementById('testModeNote');
+  if (note) note.style.display = isTestUser() ? 'block' : 'none';
 }
 
 init();
