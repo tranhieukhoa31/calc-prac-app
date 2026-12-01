@@ -221,6 +221,13 @@ body {
   display: inline !important;
 }
 
+/* Graph / diagram that belongs to a problem */
+.problem-figure { margin: 0 0 24px; text-align: center; }
+.problem-figure img {
+  max-width: 100%; max-height: 380px; width: auto; height: auto;
+  background: #fff; border: 1px solid var(--border); border-radius: 6px; padding: 8px;
+}
+
 .timer {
   font-size: 11px; color: var(--ink3);
   font-family: 'JetBrains Mono', monospace;
@@ -372,6 +379,7 @@ body {
   .problem-card { padding: 18px 16px; }
 
   .problem-statement { font-size: 16px; line-height: 1.7; }
+  .problem-figure img { max-height: 280px; }
 
   /* Larger touch targets for buttons */
   .btn {
@@ -812,6 +820,8 @@ function render() {
         </div>
 
         <div class="problem-statement" id="mathStatement"></div>
+
+        ${p.image ? `<div class="problem-figure"><img src="${SERVER_URL}${p.image}" alt="Diagram for problem ${p.problem_id}" loading="lazy" onerror="this.parentNode.style.display='none'"></div>` : ''}
 
         <div class="timer">
           <span id="timerDisplay">0:00</span>
