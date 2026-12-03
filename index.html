@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- Ask browsers to re-check for a newer copy of this page instead of reusing a stale one -->
+<!-- Disable caching -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -46,7 +46,7 @@ body {
 
 .app { display: flex; height: 100vh; overflow: hidden; }
 
-/* ── Mobile top bar (hidden on desktop) ── */
+/* Mobile top bar */
 .mobile-topbar {
   display: none;
   align-items: center;
@@ -72,7 +72,7 @@ body {
 }
 .menu-btn:active { background: var(--bg2); }
 
-/* ── Mobile sidebar overlay backdrop ── */
+/* Mobile sidebar backdrop */
 .sidebar-backdrop {
   display: none;
   position: fixed;
@@ -206,7 +206,7 @@ body {
   font-size: 10px; color: var(--ink3); margin-left: auto;
 }
 
-/* MathJax output sits inside these containers */
+/* MathJax containers */
 .problem-statement {
   font-size: 16px;
   line-height: 1.8;
@@ -221,7 +221,7 @@ body {
   display: inline !important;
 }
 
-/* Graph / diagram that belongs to a problem */
+/* Problem figures */
 .problem-figure { margin: 0 0 24px; text-align: center; }
 .problem-figure img {
   max-width: 100%; max-height: 380px; width: auto; height: auto;
@@ -269,8 +269,7 @@ body {
 .btn-incorrect { border-color: var(--incorrect); color: var(--incorrect); }
 .btn-incorrect:hover:not(:disabled) { background: var(--incorrect); color: white; }
 
-/* Forces this button onto its own row, flush-left with the buttons above,
-   without adding an extra flex line (which would double the row gap). */
+/* Put "Another question" button on its own row */
 .btn-another { color: var(--ink3); margin-right: 100%; flex: 0 0 auto; white-space: nowrap; }
 
 .btn-next {
@@ -381,14 +380,14 @@ body {
   .problem-statement { font-size: 16px; line-height: 1.7; }
   .problem-figure img { max-height: 280px; }
 
-  /* Larger touch targets for buttons */
+  /* Touch targets */
   .btn {
     padding: 12px 16px;
     font-size: 14px;
     min-height: 44px;
   }
   .action-row { gap: 10px; }
-  .btn-another { margin-right: 0; }  /* buttons already flex to fill rows on phones */
+  .btn-another { margin-right: 0; }
   .action-row .btn { flex: 1 1 auto; min-width: 42%; }
   .btn-next { flex: 1 1 100%; }
 
@@ -399,7 +398,7 @@ body {
   .log-table { font-size: 11px; }
   .log-table th, .log-table td { padding: 6px 6px; }
 
-  /* Hide less critical columns on very small screens to avoid horizontal scroll */
+  /* Hide time on very small screens */
   .log-table th:nth-child(7), .log-table td:nth-child(7) { display: none; }
 }
 
@@ -461,9 +460,7 @@ body {
 <div class="feedback hidden" id="feedback"></div>
 
 <script>
-// Problems and topics are now fetched from the server instead of
-// being embedded directly in this file. This keeps the file small
-// and means new problems can be added without editing this HTML.
+// Data is loaded from the server.
 let PROBLEMS = [];
 let TOPIC_GRAPH = {};
 
@@ -475,7 +472,7 @@ function refreshTopicLabels() {
   Object.entries(TOPIC_GRAPH).forEach(([k, v]) => TOPIC_LABELS[k] = v.label);
 }
 
-// ── State ─────────────────────────────────────────────────────────────────
+// State
 let selectedTopic  = 'all';
 let selectedDiff   = 0;
 let currentProblem = null;
@@ -488,19 +485,15 @@ const attempts     = [];
 let sessionCorrect = 0;
 let sessionHints   = 0;
 
-// ── MathJax: convert a LaTeX string directly to a DOM node ────────────────
-// This avoids all delimiter scanning issues entirely.
-// We wait for MathJax to be ready before calling tex2chtml.
+// MathJax
 function latexToNode(tex, display) {
   if (!window.MathJax || !MathJax.tex2chtml) {
-    // MathJax not ready yet — return plain text as fallback
     const span = document.createElement('span');
     span.textContent = tex;
     return span;
   }
   try {
     const node = MathJax.tex2chtml(tex, { display: display || false });
-    // tex2chtml updates internal styles; apply them to document
     MathJax.startup.document.clear();
     MathJax.startup.document.updateDocument();
     return node;
@@ -511,7 +504,6 @@ function latexToNode(tex, display) {
   }
 }
 
-// Inject LaTeX into a container element by id
 function renderLatex(containerId, tex, display) {
   const el = document.getElementById(containerId);
   if (!el) return;
@@ -519,15 +511,11 @@ function renderLatex(containerId, tex, display) {
   el.appendChild(latexToNode(tex, display));
 }
 
-// ── Wrappable renderer: splits \text{...} into plain HTML text so it can
-// line-wrap normally, and renders surrounding math symbols as small inline
-// MathJax nodes. This fixes long sentences getting clipped on narrow screens,
-// since a single MathJax SVG block cannot wrap internally.
+// Render mixed text and math with normal text wrapping.
 function renderMixedContent(container, tex) {
   container.innerHTML = '';
   container.style.display = 'block';
 
-  // Split on \text{...} blocks, capturing the text inside
   const regex = /\\text\{([^}]*)\}/g;
   let lastIndex = 0;
   let match;
@@ -545,12 +533,9 @@ function renderMixedContent(container, tex) {
   }
 
   while ((match = regex.exec(tex)) !== null) {
-    // Math segment before this \text{...} block
     const before = tex.slice(lastIndex, match.index);
     if (before.trim()) appendMathSegment(before);
 
-    // The text itself — plain wrappable HTML, split into words so the
-    // browser can break anywhere a normal space exists
     const words = match[1].split(/(\s+)/);
     words.forEach(w => {
       if (w === '') return;
@@ -560,14 +545,13 @@ function renderMixedContent(container, tex) {
     lastIndex = regex.lastIndex;
   }
 
-  // Trailing math segment after the last \text{...}
   const tail = tex.slice(lastIndex);
   if (tail.trim()) appendMathSegment(tail);
 
   container.appendChild(wrapper);
 }
 
-// ── Mobile sidebar toggle ─────────────────────────────────────────────────
+// Mobile sidebar
 function openSidebar() {
   document.getElementById('sidebar')?.classList.add('open');
   document.getElementById('sidebarBackdrop')?.classList.add('open');
@@ -579,7 +563,7 @@ function closeSidebar() {
 document.getElementById('menuBtn')?.addEventListener('click', openSidebar);
 document.getElementById('sidebarBackdrop')?.addEventListener('click', closeSidebar);
 
-// ── Sidebar: topics ───────────────────────────────────────────────────────
+// Topics
 function buildTopics() {
   const list   = document.getElementById('topicList');
   const counts = {};
@@ -610,7 +594,7 @@ function selectTopic(topic) {
   closeSidebar();
 }
 
-// ── Difficulty filter ─────────────────────────────────────────────────────
+// Difficulty filter
 document.getElementById('diffFilter').addEventListener('click', e => {
   const btn = e.target.closest('.diff-btn');
   if (!btn) return;
@@ -621,7 +605,7 @@ document.getElementById('diffFilter').addEventListener('click', e => {
   closeSidebar();
 });
 
-// ── Problem pool ──────────────────────────────────────────────────────────
+// Problem pool
 function getPool() {
   let pool = PROBLEMS;
   if (selectedTopic !== 'all') pool = pool.filter(p => p.topic === selectedTopic);
@@ -631,10 +615,6 @@ function getPool() {
 
 function pickProblem(excludeId) {
   let pool = getPool();
-  // Exclude the just-shown problem when there's another option — but if
-  // it's the ONLY problem in the pool, keep it rather than returning
-  // nothing (a lone problem in a thin topic is still better than no
-  // problem at all).
   if (excludeId && pool.length > 1) {
     pool = pool.filter(p => p.problem_id !== excludeId);
   }
@@ -651,7 +631,7 @@ function pickProblem(excludeId) {
   return pool[pool.length - 1];
 }
 
-// ── Timer ─────────────────────────────────────────────────────────────────
+// Timer
 function startTimer() {
   clearInterval(timerInterval);
   timerSeconds = 0;
@@ -667,33 +647,15 @@ function updateTimer() {
   el.textContent = `${m}:${s.toString().padStart(2, '0')}`;
 }
 
-// ── Load next problem ─────────────────────────────────────────────────────
-// If the student hasn't manually narrowed to a specific topic/difficulty,
-// ask the server for a BKT-driven recommendation. If they HAVE picked a
-// specific topic or difficulty, respect that choice and pick locally from
-// the filtered pool instead — manual browsing always overrides the
-// recommender.
-let lastRecommendation = null;  // stores target_topic/difficulty for display, if used
-// Problems the student has skipped (Another question / switching away) since their
-// last real attempt. /recommend is deterministic until a new attempt is recorded, so
-// excluding only the *current* problem makes skipping ping-pong between two problems;
-// excluding everything skipped lets it walk through the whole pool instead.
+// Load the next problem.
+// Manual topic and difficulty filters take priority over recommendations.
+let lastRecommendation = null;
+// Keep skipped problem IDs until an attempt resets them.
 let skippedIds = new Set();
 
 async function loadNextProblem() {
-  // Capture what's currently shown BEFORE clearing it, so we can explicitly
-  // exclude it from the next fetch. Without this, calling /recommend again
-  // with no new attempt in between is a pure function of unchanged state —
-  // it deterministically returns the SAME problem every time. This is what
-  // actually makes a "skip" (Another question button, or clicking a topic
-  // that's already the target) behave like a skip instead of a no-op.
   const previousProblemId = currentProblem ? currentProblem.problem_id : null;
 
-  // A recorded attempt changes the student's mastery, so the recommender's output
-  // changes on its own and old skips no longer need excluding. Otherwise the
-  // student is skipping this problem: remember it.
-  // (Test users log nothing, so their answered problems must be skipped too, or the
-  // recommender — whose state never changes for them — would serve the same one again.)
   if (answered && !isTestUser()) {
     skippedIds.clear();
   } else if (previousProblemId) {
@@ -705,33 +667,19 @@ async function loadNextProblem() {
   showingAnswer = false;
   stopTimer();
   lastRecommendation = null;
-  currentProblem = null;   // always clear first — otherwise a manual topic
-                            // click would silently keep the OLD problem,
-                            // since it skips the block below that reassigns it
+  currentProblem = null;
 
-  // A difficulty filter has no BKT equivalent (the recommender always
-  // computes its own target difficulty from mastery, it can't be told
-  // "only difficulty 3"), so that case still falls back to local random
-  // pick. But a TOPIC selection on its own is now passed straight through
-  // to the real recommender via ?topic=, so picking a topic still gives a
-  // genuine personalized recommendation scoped to that topic — not just a
-  // random problem from it.
   const usingDiffFilter = (selectedDiff > 0);
 
   if (!usingDiffFilter) {
     const topicOverride = (selectedTopic !== 'all') ? selectedTopic : null;
     currentProblem = await fetchRecommendedProblem(topicOverride, [...skippedIds]);
     if (!currentProblem && skippedIds.size > 1) {
-      // Everything available has been skipped: start the cycle again, keeping
-      // only the problem just shown so it isn't served twice in a row.
       skippedIds = new Set(previousProblemId ? [previousProblemId] : []);
       currentProblem = await fetchRecommendedProblem(topicOverride, [...skippedIds]);
     }
   }
 
-  // Fall back to local random pick if: a difficulty filter is active, OR
-  // the recommendation call failed/returned nothing (e.g. server offline,
-  // or no problems left in that topic).
   if (!currentProblem) {
     currentProblem = pickProblem(previousProblemId);
   }
@@ -740,14 +688,7 @@ async function loadNextProblem() {
   if (currentProblem) startTimer();
 }
 
-// Ask the server for a BKT-recommended problem for the current student.
-// topicOverride: when set, restricts the recommendation to that single
-// topic (passed to the backend as ?topic=...) instead of letting the
-// recommender pick the topic itself.
-// excludeIds: array of problem_ids the backend must not re-serve for this call
-// (without marking them attempted) — needed so a repeated call with unchanged
-// mastery doesn't just return the same problem.
-// Returns null on any failure so the caller can fall back gracefully.
+// Fetch a recommended problem. Returns null on failure.
 async function fetchRecommendedProblem(topicOverride, excludeIds) {
   try {
     const studentId = await resolveStudentId();
@@ -769,11 +710,11 @@ async function fetchRecommendedProblem(topicOverride, excludeIds) {
     };
     return data.problem;
   } catch (err) {
-    return null;  // server offline or network issue — caller falls back
+    return null;
   }
 }
 
-// ── Render ────────────────────────────────────────────────────────────────
+// Render
 function render() {
   const main = document.getElementById('mainArea');
   const pool = getPool();
@@ -785,9 +726,8 @@ function render() {
 
   const p          = currentProblem;
   const topicLabel = TOPIC_LABELS[p.topic] || p.topic;
-  const hintTexts  = p.hint ? [p.hint] : [];  // single hint field now, kept as an array so the rest of the display/render logic below (built for N hints) needs no further changes
+  const hintTexts  = p.hint ? [p.hint] : [];
 
-  // Build action buttons HTML
   let actionsHtml = '';
   if (!answered) {
     const canHint = hintsShown < hintTexts.length;
@@ -806,7 +746,6 @@ function render() {
       <button class="btn btn-next" id="nextBtn">Next problem</button>`;
   }
 
-  // Scaffold the card — LaTeX containers are empty divs, filled after injection
   main.innerHTML = `
     <div class="card-wrap">
       <div class="progress-meta">
@@ -840,7 +779,6 @@ function render() {
     <div class="log-wrap" id="logWrap"></div>
   `;
 
-  // Attach button events
   document.getElementById('hintBtn')?.addEventListener('click', showHint);
   document.getElementById('correctBtn')?.addEventListener('click',   () => recordAttempt(true));
   document.getElementById('incorrectBtn')?.addEventListener('click', () => recordAttempt(false));
@@ -850,16 +788,14 @@ function render() {
 
   renderLog();
 
-  // Now render all LaTeX — MathJax is ready by the time the user sees a problem
   renderAllMath();
 }
 
-// ── Render all math in the current card ───────────────────────────────────
+// Render card math
 function renderAllMath() {
   const p = currentProblem;
   if (!p) return;
 
-  // Problem statement — split on ||| (safe delimiter replacing LaTeX \\ line breaks)
   const stmtEl = document.getElementById('mathStatement');
   if (stmtEl) {
     stmtEl.innerHTML = '';
@@ -874,7 +810,6 @@ function renderAllMath() {
     });
   }
 
-  // Hints
   const hintTexts = p.hint ? [p.hint] : [];
   const hintsArea = document.getElementById('hintsArea');
   if (hintsArea) {
@@ -890,7 +825,6 @@ function renderAllMath() {
     }
   }
 
-  // Answer + steps
   if (showingAnswer) {
     const answerArea = document.getElementById('answerArea');
     if (!answerArea) return;
@@ -906,10 +840,8 @@ function renderAllMath() {
     h4.textContent = 'Answer';
     box.appendChild(h4);
 
-    // Answer latex
     box.appendChild(latexToNode(p.answer_latex, true));
 
-    // Steps
     if (steps.length) {
       const stepsList = document.createElement('div');
       stepsList.className = 'steps-list';
@@ -947,14 +879,13 @@ function renderAllMath() {
   }
 }
 
-// ── Hint ──────────────────────────────────────────────────────────────────
+// Hint
 function showHint() {
   const hintTexts = currentProblem.hint ? [currentProblem.hint] : [];
   if (hintsShown < hintTexts.length) {
     hintsShown++;
     sessionHints++;
     updateStats();
-    // Re-render hints without rebuilding the whole card
     const hintsArea = document.getElementById('hintsArea');
     if (hintsArea) {
       const div = document.createElement('div');
@@ -965,7 +896,6 @@ function showHint() {
       div.appendChild(document.createTextNode(hintTexts[hintsShown - 1]));
       hintsArea.appendChild(div);
     }
-    // Update hint button
     const hintBtn = document.getElementById('hintBtn');
     if (hintBtn) {
       hintBtn.textContent = 'Hint shown';
@@ -981,19 +911,13 @@ function toggleAnswer() {
   renderAllMath();
 }
 
-// ── Persistent student identity ─────────────────────────────────────────────
-// Saved to localStorage so the same student is recognised across sessions —
-// closing the tab and coming back later, or practicing over several days,
-// still counts as one person rather than a fresh guest each time.
+// Student identity
 const STORAGE_KEY = 'calc_practice_student_id';
 
-// Names that are for testing the site: their attempts are never sent to the server
-// and the name is never remembered between visits. (The server ignores them too.)
+// Test names are not saved or sent to the server.
 const NO_LOG_IDS = ['test'];
 
-// Normalise a typed name: trim, collapse extra spaces, consistent capitalisation.
-// This prevents "Ha Phan", "ha phan", and "Ha  Phan" from being treated as
-// three different students.
+// Normalize typed names.
 function normalizeName(raw) {
   const trimmed = raw.trim().replace(/\s+/g, ' ');
   if (!trimmed) return '';
@@ -1005,17 +929,16 @@ async function resolveStudentId() {
   const typed = normalizeName(typedRaw);
 
   if (typed) {
-    // A test name is session-only: remembering it would silently stop logging a real
-    // student who later uses the same (shared) browser.
+    // Keep test names out of local storage.
     if (!NO_LOG_IDS.includes(typed)) localStorage.setItem(STORAGE_KEY, typed);
     return typed;
   }
 
-  // Nothing typed — reuse a previously saved identity for this browser, if any
+  // Reuse a saved identity.
   const stored = localStorage.getItem(STORAGE_KEY);
   if (stored) return stored;
 
-  // First-ever visit with no typed name — get a fresh sequential guest ID
+  // Get a guest ID for a first visit.
   try {
     const res = await fetch(`${SERVER_URL}/next-guest-id`);
     if (res.ok) {
@@ -1026,17 +949,17 @@ async function resolveStudentId() {
       return data.guest_id;
     }
   } catch (err) {
-    // Server offline — fall back to an unsaved local label
+    // Fall back to a local guest label.
   }
 
   return 'guest_offline';
 }
 
-// Pre-fill the name field on page load if this browser already has a saved identity.
+// Restore a saved identity.
 function restoreSavedIdentity() {
   const stored = localStorage.getItem(STORAGE_KEY);
   const input = document.getElementById('studentId');
-  if (stored && NO_LOG_IDS.includes(stored)) {   // left over from an earlier test session
+  if (stored && NO_LOG_IDS.includes(stored)) {
     localStorage.removeItem(STORAGE_KEY);
     return;
   }
@@ -1050,7 +973,7 @@ function isTestUser() {
   return !!input && NO_LOG_IDS.includes(normalizeName(input.value));
 }
 
-// Let a student on a shared device switch to a different identity.
+// Clear the saved identity.
 function clearSavedIdentity() {
   localStorage.removeItem(STORAGE_KEY);
   const input = document.getElementById('studentId');
@@ -1060,7 +983,7 @@ function clearSavedIdentity() {
   }
 }
 
-// ── Record attempt & POST ─────────────────────────────────────────────────
+// Record attempt
 async function recordAttempt(correct) {
   if (!currentProblem || answered) return;
   stopTimer();
@@ -1082,7 +1005,7 @@ async function recordAttempt(correct) {
   updateStats();
   showFeedback(correct);
 
-  // Swap action buttons to show answer / next
+  // Switch to answer and next buttons.
   const actionRow = document.querySelector('.action-row');
   if (actionRow) {
     actionRow.innerHTML = `
@@ -1094,7 +1017,7 @@ async function recordAttempt(correct) {
 
   renderLog();
 
-  // POST to Flask server
+  // Save the attempt.
   const statusEl = document.getElementById('saveStatus');
   if (NO_LOG_IDS.includes(studentId)) {
     if (statusEl) {
@@ -1180,7 +1103,7 @@ function exportCSV() {
   a.click();
 }
 
-// ── Fetch problems and topics from the server ─────────────────────────────
+// Load server data
 async function loadData() {
   const main = document.getElementById('mainArea');
   main.innerHTML = `<div class="empty-state"><p>Loading problems…</p></div>`;
@@ -1218,7 +1141,7 @@ async function loadData() {
   }
 }
 
-// ── Init: fetch data, wait for MathJax, then start ────────────────────────
+// Initialize
 async function init() {
   restoreSavedIdentity();
   updateSwitchIdentityVisibility();
