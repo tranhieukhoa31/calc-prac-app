@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<!-- Disable caching -->
+<!-- Ask browsers to re-check for a newer copy of this page instead of reusing a stale one -->
 <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate">
 <meta http-equiv="Pragma" content="no-cache">
 <meta http-equiv="Expires" content="0">
@@ -46,7 +46,7 @@ body {
 
 .app { display: flex; height: 100vh; overflow: hidden; }
 
-/* Mobile top bar */
+/* ── Mobile top bar (hidden on desktop) ── */
 .mobile-topbar {
   display: none;
   align-items: center;
@@ -72,7 +72,7 @@ body {
 }
 .menu-btn:active { background: var(--bg2); }
 
-/* Mobile sidebar backdrop */
+/* ── Mobile sidebar overlay backdrop ── */
 .sidebar-backdrop {
   display: none;
   position: fixed;
@@ -206,7 +206,7 @@ body {
   font-size: 10px; color: var(--ink3); margin-left: auto;
 }
 
-/* MathJax containers */
+/* MathJax output sits inside these containers */
 .problem-statement {
   font-size: 16px;
   line-height: 1.8;
@@ -221,7 +221,7 @@ body {
   display: inline !important;
 }
 
-/* Problem figures */
+/* Graph / diagram that belongs to a problem */
 .problem-figure { margin: 0 0 24px; text-align: center; }
 .problem-figure img {
   max-width: 100%; max-height: 380px; width: auto; height: auto;
@@ -269,7 +269,78 @@ body {
 .btn-incorrect { border-color: var(--incorrect); color: var(--incorrect); }
 .btn-incorrect:hover:not(:disabled) { background: var(--incorrect); color: white; }
 
-/* Put "Another question" button on its own row */
+/* ── Typed answer (formula input) ─────────────────────────────────────── */
+.typed-answer { margin: 0 0 22px; }
+.fi-label {
+  display: block; margin-bottom: 6px;
+  font-size: 11px; letter-spacing: .06em; text-transform: uppercase; color: var(--ink3);
+}
+.fi-input {
+  width: 100%; max-width: 100%; padding: 9px 11px;
+  font-family: ui-monospace, "SFMono-Regular", Consolas, "Liberation Mono", Menlo, monospace;
+  font-size: 15px; color: var(--ink); background: #fff;
+  border: 1px solid var(--border); border-radius: 6px; outline: none;
+  transition: border-color .15s, box-shadow .15s;
+}
+.fi-input:focus { border-color: var(--accent); box-shadow: 0 0 0 2px rgba(74,111,165,.18); }
+.fi-input:disabled, .fi-input[readonly] { background: var(--bg); color: var(--ink2); }
+.fi-preview {
+  margin-top: 10px; min-height: 2.6em; padding: 10px 14px;
+  background: var(--bg); border-left: 3px solid var(--accent); border-radius: 4px;
+  font-size: 17px; overflow-x: auto; -webkit-overflow-scrolling: touch;
+}
+.fi-placeholder { color: var(--ink3); font-style: italic; font-size: 13px; }
+.fi-error { margin-top: 6px; min-height: 1.1em; color: var(--incorrect); font-size: 12.5px; }
+.fi-help-link {
+  background: none; border: none; padding: 0; margin-top: 4px; cursor: pointer;
+  font-family: inherit; color: var(--accent); font-size: 12px; text-decoration: underline; text-underline-offset: 2px;
+}
+.fi-help-link:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; border-radius: 2px; }
+.typed-result { margin-top: 12px; padding: 9px 12px; border-radius: 6px; font-size: 14px; border: 1px solid; }
+.typed-result.correct   { color: var(--correct);   border-color: var(--correct);   background: rgba(46,125,82,.07); }
+.typed-result.incorrect { color: var(--incorrect); border-color: var(--incorrect); background: rgba(184,64,64,.06); }
+.typed-result .typed-note { display: block; margin-top: 3px; font-size: 12.5px; color: var(--ink2); }
+.btn-check { background: var(--accent); border-color: var(--accent); color: #fff; }
+.btn-check:hover:not(:disabled) { background: #3d5e8e; border-color: #3d5e8e; }
+.btn-check:disabled { opacity: .45; cursor: default; }
+
+/* Formula input help */
+.fi-modal {
+  position: fixed; inset: 0; z-index: 1000; display: none;
+  align-items: center; justify-content: center; background: rgba(0,0,0,.45);
+}
+.fi-modal.open { display: flex; }
+.fi-dialog {
+  width: min(820px, 94vw); max-height: 88vh; display: flex; flex-direction: column; overflow: hidden;
+  background: #fff; border-radius: 8px; box-shadow: 0 12px 40px rgba(0,0,0,.35);
+}
+.fi-dialog-head {
+  display: flex; align-items: center; justify-content: space-between;
+  padding: 12px 18px; background: var(--accent); color: #fff;
+}
+.fi-dialog-head h4 { margin: 0; font-size: 1rem; font-weight: 600; }
+.fi-close { background: none; border: none; color: #fff; font-size: 26px; line-height: 1; cursor: pointer; padding: 0 6px; }
+.fi-dialog-body { overflow: auto; padding: 0 18px 16px; -webkit-overflow-scrolling: touch; }
+.fi-rules { margin: 14px 0 4px; padding: 12px 14px; background: var(--bg); border-radius: 6px; font-size: 13px; line-height: 1.55; color: var(--ink2); }
+.fi-rules strong { color: var(--ink); }
+.fi-rules ul { margin: 6px 0 0 18px; }
+.fi-rules li { margin-bottom: 3px; }
+table.fi-table { width: 100%; border-collapse: collapse; margin-top: 12px; font-size: 13px; }
+table.fi-table th, table.fi-table td { border: 1px solid var(--border); padding: 7px 9px; text-align: left; vertical-align: top; line-height: 1.5; }
+table.fi-table thead th { background: var(--bg2); }
+table.fi-table th[scope=row] { background: var(--bg); width: 110px; white-space: nowrap; }
+.fi-code { font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--accent); }
+.fi-ex { display: inline-block; margin: 2px 14px 2px 0; }
+.fi-ex .fi-code { margin-right: 2px; }
+.fi-dialog-foot { padding: 10px 18px; border-top: 1px solid var(--border); text-align: right; background: var(--bg); }
+@media (max-width: 600px) {
+  .fi-input { font-size: 16px; }              /* 16px stops iOS zooming the page when the box is focused */
+  table.fi-table { font-size: 12px; }
+  table.fi-table th[scope=row] { width: 72px; white-space: normal; }
+}
+
+/* Forces this button onto its own row, flush-left with the buttons above,
+   without adding an extra flex line (which would double the row gap). */
 .btn-another { color: var(--ink3); margin-right: 100%; flex: 0 0 auto; white-space: nowrap; }
 
 .btn-next {
@@ -380,14 +451,14 @@ body {
   .problem-statement { font-size: 16px; line-height: 1.7; }
   .problem-figure img { max-height: 280px; }
 
-  /* Touch targets */
+  /* Larger touch targets for buttons */
   .btn {
     padding: 12px 16px;
     font-size: 14px;
     min-height: 44px;
   }
   .action-row { gap: 10px; }
-  .btn-another { margin-right: 0; }
+  .btn-another { margin-right: 0; }  /* buttons already flex to fill rows on phones */
   .action-row .btn { flex: 1 1 auto; min-width: 42%; }
   .btn-next { flex: 1 1 100%; }
 
@@ -398,7 +469,7 @@ body {
   .log-table { font-size: 11px; }
   .log-table th, .log-table td { padding: 6px 6px; }
 
-  /* Hide time on very small screens */
+  /* Hide less critical columns on very small screens to avoid horizontal scroll */
   .log-table th:nth-child(7), .log-table td:nth-child(7) { display: none; }
 }
 
@@ -460,7 +531,9 @@ body {
 <div class="feedback hidden" id="feedback"></div>
 
 <script>
-// Data is loaded from the server.
+// Problems and topics are now fetched from the server instead of
+// being embedded directly in this file. This keeps the file small
+// and means new problems can be added without editing this HTML.
 let PROBLEMS = [];
 let TOPIC_GRAPH = {};
 
@@ -472,7 +545,7 @@ function refreshTopicLabels() {
   Object.entries(TOPIC_GRAPH).forEach(([k, v]) => TOPIC_LABELS[k] = v.label);
 }
 
-// State
+// ── State ─────────────────────────────────────────────────────────────────
 let selectedTopic  = 'all';
 let selectedDiff   = 0;
 let currentProblem = null;
@@ -485,15 +558,19 @@ const attempts     = [];
 let sessionCorrect = 0;
 let sessionHints   = 0;
 
-// MathJax
+// ── MathJax: convert a LaTeX string directly to a DOM node ────────────────
+// This avoids all delimiter scanning issues entirely.
+// We wait for MathJax to be ready before calling tex2chtml.
 function latexToNode(tex, display) {
   if (!window.MathJax || !MathJax.tex2chtml) {
+    // MathJax not ready yet — return plain text as fallback
     const span = document.createElement('span');
     span.textContent = tex;
     return span;
   }
   try {
     const node = MathJax.tex2chtml(tex, { display: display || false });
+    // tex2chtml updates internal styles; apply them to document
     MathJax.startup.document.clear();
     MathJax.startup.document.updateDocument();
     return node;
@@ -504,6 +581,7 @@ function latexToNode(tex, display) {
   }
 }
 
+// Inject LaTeX into a container element by id
 function renderLatex(containerId, tex, display) {
   const el = document.getElementById(containerId);
   if (!el) return;
@@ -511,11 +589,15 @@ function renderLatex(containerId, tex, display) {
   el.appendChild(latexToNode(tex, display));
 }
 
-// Render mixed text and math with normal text wrapping.
+// ── Wrappable renderer: splits \text{...} into plain HTML text so it can
+// line-wrap normally, and renders surrounding math symbols as small inline
+// MathJax nodes. This fixes long sentences getting clipped on narrow screens,
+// since a single MathJax SVG block cannot wrap internally.
 function renderMixedContent(container, tex) {
   container.innerHTML = '';
   container.style.display = 'block';
 
+  // Split on \text{...} blocks, capturing the text inside
   const regex = /\\text\{([^}]*)\}/g;
   let lastIndex = 0;
   let match;
@@ -533,9 +615,12 @@ function renderMixedContent(container, tex) {
   }
 
   while ((match = regex.exec(tex)) !== null) {
+    // Math segment before this \text{...} block
     const before = tex.slice(lastIndex, match.index);
     if (before.trim()) appendMathSegment(before);
 
+    // The text itself — plain wrappable HTML, split into words so the
+    // browser can break anywhere a normal space exists
     const words = match[1].split(/(\s+)/);
     words.forEach(w => {
       if (w === '') return;
@@ -545,13 +630,14 @@ function renderMixedContent(container, tex) {
     lastIndex = regex.lastIndex;
   }
 
+  // Trailing math segment after the last \text{...}
   const tail = tex.slice(lastIndex);
   if (tail.trim()) appendMathSegment(tail);
 
   container.appendChild(wrapper);
 }
 
-// Mobile sidebar
+// ── Mobile sidebar toggle ─────────────────────────────────────────────────
 function openSidebar() {
   document.getElementById('sidebar')?.classList.add('open');
   document.getElementById('sidebarBackdrop')?.classList.add('open');
@@ -563,7 +649,7 @@ function closeSidebar() {
 document.getElementById('menuBtn')?.addEventListener('click', openSidebar);
 document.getElementById('sidebarBackdrop')?.addEventListener('click', closeSidebar);
 
-// Topics
+// ── Sidebar: topics ───────────────────────────────────────────────────────
 function buildTopics() {
   const list   = document.getElementById('topicList');
   const counts = {};
@@ -594,7 +680,7 @@ function selectTopic(topic) {
   closeSidebar();
 }
 
-// Difficulty filter
+// ── Difficulty filter ─────────────────────────────────────────────────────
 document.getElementById('diffFilter').addEventListener('click', e => {
   const btn = e.target.closest('.diff-btn');
   if (!btn) return;
@@ -605,7 +691,7 @@ document.getElementById('diffFilter').addEventListener('click', e => {
   closeSidebar();
 });
 
-// Problem pool
+// ── Problem pool ──────────────────────────────────────────────────────────
 function getPool() {
   let pool = PROBLEMS;
   if (selectedTopic !== 'all') pool = pool.filter(p => p.topic === selectedTopic);
@@ -615,6 +701,10 @@ function getPool() {
 
 function pickProblem(excludeId) {
   let pool = getPool();
+  // Exclude the just-shown problem when there's another option — but if
+  // it's the ONLY problem in the pool, keep it rather than returning
+  // nothing (a lone problem in a thin topic is still better than no
+  // problem at all).
   if (excludeId && pool.length > 1) {
     pool = pool.filter(p => p.problem_id !== excludeId);
   }
@@ -631,7 +721,7 @@ function pickProblem(excludeId) {
   return pool[pool.length - 1];
 }
 
-// Timer
+// ── Timer ─────────────────────────────────────────────────────────────────
 function startTimer() {
   clearInterval(timerInterval);
   timerSeconds = 0;
@@ -647,39 +737,72 @@ function updateTimer() {
   el.textContent = `${m}:${s.toString().padStart(2, '0')}`;
 }
 
-// Load the next problem.
-// Manual topic and difficulty filters take priority over recommendations.
-let lastRecommendation = null;
-// Keep skipped problem IDs until an attempt resets them.
+// ── Load next problem ─────────────────────────────────────────────────────
+// If the student hasn't manually narrowed to a specific topic/difficulty,
+// ask the server for a BKT-driven recommendation. If they HAVE picked a
+// specific topic or difficulty, respect that choice and pick locally from
+// the filtered pool instead — manual browsing always overrides the
+// recommender.
+let lastRecommendation = null;  // stores target_topic/difficulty for display, if used
+// Problems the student has skipped (Another question / switching away) since their
+// last real attempt. /recommend is deterministic until a new attempt is recorded, so
+// excluding only the *current* problem makes skipping ping-pong between two problems;
+// excluding everything skipped lets it walk through the whole pool instead.
 let skippedIds = new Set();
 
 async function loadNextProblem() {
+  // Capture what's currently shown BEFORE clearing it, so we can explicitly
+  // exclude it from the next fetch. Without this, calling /recommend again
+  // with no new attempt in between is a pure function of unchanged state —
+  // it deterministically returns the SAME problem every time. This is what
+  // actually makes a "skip" (Another question button, or clicking a topic
+  // that's already the target) behave like a skip instead of a no-op.
   const previousProblemId = currentProblem ? currentProblem.problem_id : null;
 
+  // A recorded attempt changes the student's mastery, so the recommender's output
+  // changes on its own and old skips no longer need excluding. Otherwise the
+  // student is skipping this problem: remember it.
+  // (Test users log nothing, so their answered problems must be skipped too, or the
+  // recommender — whose state never changes for them — would serve the same one again.)
   if (answered && !isTestUser()) {
     skippedIds.clear();
   } else if (previousProblemId) {
     skippedIds.add(previousProblemId);
   }
 
+  checking      = false;
   hintsShown    = 0;
   answered      = false;
   showingAnswer = false;
   stopTimer();
   lastRecommendation = null;
-  currentProblem = null;
+  currentProblem = null;   // always clear first — otherwise a manual topic
+                            // click would silently keep the OLD problem,
+                            // since it skips the block below that reassigns it
 
+  // A difficulty filter has no BKT equivalent (the recommender always
+  // computes its own target difficulty from mastery, it can't be told
+  // "only difficulty 3"), so that case still falls back to local random
+  // pick. But a TOPIC selection on its own is now passed straight through
+  // to the real recommender via ?topic=, so picking a topic still gives a
+  // genuine personalized recommendation scoped to that topic — not just a
+  // random problem from it.
   const usingDiffFilter = (selectedDiff > 0);
 
   if (!usingDiffFilter) {
     const topicOverride = (selectedTopic !== 'all') ? selectedTopic : null;
     currentProblem = await fetchRecommendedProblem(topicOverride, [...skippedIds]);
     if (!currentProblem && skippedIds.size > 1) {
+      // Everything available has been skipped: start the cycle again, keeping
+      // only the problem just shown so it isn't served twice in a row.
       skippedIds = new Set(previousProblemId ? [previousProblemId] : []);
       currentProblem = await fetchRecommendedProblem(topicOverride, [...skippedIds]);
     }
   }
 
+  // Fall back to local random pick if: a difficulty filter is active, OR
+  // the recommendation call failed/returned nothing (e.g. server offline,
+  // or no problems left in that topic).
   if (!currentProblem) {
     currentProblem = pickProblem(previousProblemId);
   }
@@ -688,7 +811,14 @@ async function loadNextProblem() {
   if (currentProblem) startTimer();
 }
 
-// Fetch a recommended problem. Returns null on failure.
+// Ask the server for a BKT-recommended problem for the current student.
+// topicOverride: when set, restricts the recommendation to that single
+// topic (passed to the backend as ?topic=...) instead of letting the
+// recommender pick the topic itself.
+// excludeIds: array of problem_ids the backend must not re-serve for this call
+// (without marking them attempted) — needed so a repeated call with unchanged
+// mastery doesn't just return the same problem.
+// Returns null on any failure so the caller can fall back gracefully.
 async function fetchRecommendedProblem(topicOverride, excludeIds) {
   try {
     const studentId = await resolveStudentId();
@@ -710,11 +840,513 @@ async function fetchRecommendedProblem(topicOverride, excludeIds) {
     };
     return data.problem;
   } catch (err) {
-    return null;
+    return null;  // server offline or network issue — caller falls back
   }
 }
 
-// Render
+// ── Render ────────────────────────────────────────────────────────────────
+// ═══════════════════════════════════════════════════════════════════════════
+//  Typed answers
+//
+//  The input box, its syntax, the parser and the live preview follow the "formula input" box
+//  (x^2/(x+1), sin^2(x), sqrt(), abs() ...).  checker.py on the server parses the same syntax, so
+//  what the preview shows is exactly what gets marked.  Two rules are stricter than a calculator,
+//  to keep answers unambiguous:  functions need brackets (sin(x), not sin x)  and a plain log(...)
+//  is rejected (use ln(x) for natural log, or log_10(x)).
+// ═══════════════════════════════════════════════════════════════════════════
+const asciiToLatex = (function () {
+  'use strict';
+
+  const FUNCTIONS = new Set(['sin','cos','tan','sec','csc','cot','arcsin','arccos','arctan','arcsec','arccsc','arccot','sinh','cosh','tanh','arcsinh','arccosh','arctanh','ln','log','exp','sqrt','abs']);
+  const GREEK = new Set(['alpha','beta','gamma','delta','epsilon','varepsilon','zeta','eta','theta','vartheta','iota','kappa','lambda','mu','nu','xi','pi','rho','sigma','tau','upsilon','phi','varphi','chi','psi','omega','Gamma','Delta','Theta','Lambda','Xi','Pi','Sigma','Upsilon','Phi','Psi','Omega']);
+  // Trailing spaces stop TeX swallowing the next letter (\sin + x -> \sin x, not \sinx)
+  const TRIG = {sin:'\\sin ',cos:'\\cos ',tan:'\\tan ',sec:'\\sec ',csc:'\\csc ',cot:'\\cot ',arcsin:'\\arcsin ',arccos:'\\arccos ',arctan:'\\arctan ',arcsec:'\\operatorname{arcsec} ',arccsc:'\\operatorname{arccsc} ',arccot:'\\operatorname{arccot} ',sinh:'\\sinh ',cosh:'\\cosh ',tanh:'\\tanh ',arcsinh:'\\operatorname{arcsinh} ',arccosh:'\\operatorname{arccosh} ',arctanh:'\\operatorname{arctanh} ',ln:'\\ln ',log:'\\log ',exp:'\\exp '};
+  const INVERSE_MAP = {sin:'arcsin',cos:'arccos',tan:'arctan',sec:'arcsec',csc:'arccsc',cot:'arccot',sinh:'arcsinh',cosh:'arccosh',tanh:'arctanh'};
+  const KEYWORDS = Array.from(new Set([...FUNCTIONS, ...GREEK])).sort((a, b) => b.length - a.length);
+  const MAX_LEN = 150, MAX_DEPTH = 25;
+
+  const FRIENDLY = {
+    '=': "The '=' sign is not supported.",
+    '!': "The '!' sign is not supported.",
+    ',': "The ',' sign is not supported. Write each term separately.",
+    ';': "The ';' sign is not supported.",
+    '<': "The '<' sign is not supported.",
+    '>': "The '>' sign is not supported.",
+    '[': "Square brackets are not supported. Use parentheses.",
+    ']': "Square brackets are not supported. Use parentheses.",
+    '{': "Curly braces are not supported. Use parentheses.",
+    '}': "Curly braces are not supported. Use parentheses.",
+    '|': "The '|' character is not supported. Use abs(...).",
+    "'": "The apostrophe character is not supported.",
+    '"': "The double-quote character is not supported.",
+    '#': "The '#' sign is not supported.",
+    '@': "The '@' sign is not supported.",
+    '$': "The '$' sign is not supported.",
+    '%': "The '%' sign is not supported. Use /100 for percentages.",
+    '&': "The '&' sign is not supported.",
+    '~': "The '~' sign is not supported.",
+    '\\': "The backslash character is not supported.",
+    ':': "The ':' sign is not supported.",
+    ')': "Unexpected ')'. No matching opening parenthesis."
+  };
+
+  function friendlyError(t) {
+    if (!t) return 'Unexpected end of input.';
+    if (FRIENDLY[t.value]) return FRIENDLY[t.value];
+    if (t.type === 'ident') return "Unknown symbol '" + t.value + "'.";
+    return "Unexpected '" + t.value + "'.";
+  }
+
+  function longestKeyword(s, start) {
+    for (const k of KEYWORDS) if (s.startsWith(k, start)) return k;
+    return null;
+  }
+
+  function tokenize(s) {
+    const t = [];
+    let i = 0;
+    while (i < s.length) {
+      const c = s[i];
+      if (/\s/.test(c)) { i++; continue; }
+      if (/[0-9]/.test(c) || (c === '.' && /[0-9]/.test(s[i + 1] || ''))) {
+        let j = i, dot = false;
+        while (j < s.length && (/[0-9]/.test(s[j]) || (s[j] === '.' && !dot))) { if (s[j] === '.') dot = true; j++; }
+        t.push({ type: 'number', value: s.slice(i, j) });
+        i = j; continue;
+      }
+      if (/[A-Za-z]/.test(c)) {
+        let k = i;
+        while (k < s.length && /[A-Za-z]/.test(s[k])) k++;
+        const word = s.slice(i, k);
+        let p = 0;
+        while (p < word.length) {
+          const kw = longestKeyword(word, p);
+          if (kw) { t.push({ type: 'ident', value: kw }); p += kw.length; }
+          else    { t.push({ type: 'ident', value: word[p] }); p += 1; }
+        }
+        i = k; continue;
+      }
+      if ('+-*/^_()'.includes(c)) { t.push({ type: 'op', value: c }); i++; continue; }
+      t.push({ type: 'unknown', value: c });
+      i++;
+    }
+    return t;
+  }
+
+  class Parser {
+    constructor(toks) { this.t = toks; this.p = 0; this.depth = 0; }
+    peek(o = 0) { return this.t[this.p + o] || null; }
+    next() { return this.t[this.p++] || null; }
+    atOp(v) { const x = this.peek(); return !!x && x.type === 'op' && x.value === v; }
+    expect(v) {
+      if (!this.atOp(v)) {
+        const x = this.peek();
+        if (v === ')') throw new Error("Missing closing parenthesis ')'.");
+        throw new Error("Expected '" + v + "'" + (x ? " but found '" + x.value + "'" : ' but input ended.'));
+      }
+      this.p++;
+    }
+    startsFactor() {
+      const x = this.peek();
+      return !!x && (x.type === 'number' || x.type === 'ident' || (x.type === 'op' && x.value === '('));
+    }
+    parseExpr() {
+      let n = this.parseTerm();
+      while (this.atOp('+') || this.atOp('-')) {
+        const op = this.next().value;
+        n = { type: 'bin', op, left: n, right: this.parseTerm() };
+      }
+      return n;
+    }
+    parseTerm() {
+      let n = this.parseUnary();
+      for (;;) {
+        if (this.atOp('*') || this.atOp('/')) {
+          const op = this.next().value;
+          n = { type: 'bin', op, left: n, right: this.parseUnary(), implicit: false };
+        } else if (this.startsFactor()) {
+          n = { type: 'bin', op: '*', left: n, right: this.parseUnary(), implicit: true };
+        } else break;
+      }
+      return n;
+    }
+    parseUnary() {
+      if (this.atOp('-')) { this.next(); return { type: 'neg', arg: this.parseUnary() }; }
+      if (this.atOp('+')) { this.next(); return this.parseUnary(); }
+      return this.parsePower();
+    }
+    parsePower() {
+      const startIdx = this.p, baseTok = this.peek();
+      let base = this.parseAtom();
+      // a subscript may only follow a plain variable name (x_1), not x^2 or sin(x)
+      let plain = this.p === startIdx + 1 && baseTok.type === 'ident' &&
+                  !FUNCTIONS.has(baseTok.value) && baseTok.value !== 'e' && baseTok.value !== 'pi';
+      for (;;) {
+        if (this.atOp('^')) {
+          this.next();
+          base = { type: 'pow', base, exp: this.parseExponent() };
+          plain = false;
+        } else if (this.atOp('_')) {
+          this.next();
+          const st = this.peek();
+          if (!(plain && st && (st.type === 'number' || (st.type === 'ident' && !FUNCTIONS.has(st.value))))) {
+            throw new Error('A subscript can only follow a variable, e.g. v_0.');
+          }
+          this.next();
+          base = { type: 'sub', base, sub: st.type === 'number' ? { type: 'num', value: st.value } : { type: 'ident', name: st.value } };
+          plain = false;
+        } else break;
+      }
+      return base;
+    }
+    parseExponent() {
+      if (this.atOp('-')) { this.next(); return { type: 'neg', arg: this.parseExponent() }; }
+      if (this.atOp('+')) { this.next(); return this.parseExponent(); }
+      const base = this.parseAtom();
+      if (this.atOp('^')) { this.next(); return { type: 'pow', base, exp: this.parseExponent() }; }
+      return base;
+    }
+    bracketed() {
+      if (++this.depth > MAX_DEPTH) throw new Error('Too many nested brackets.');
+      this.expect('(');
+      const inner = this.parseExpr();
+      this.expect(')');
+      this.depth--;
+      return inner;
+    }
+    parseAtom() {
+      const x = this.peek();
+      if (!x) throw new Error('Unexpected end of input.');
+      if (x.type === 'number') { this.next(); return { type: 'num', value: x.value }; }
+      if (x.type === 'ident') {
+        this.next();
+        const nm = x.value;
+        if (nm === 'log') {
+          if (!this.atOp('_')) throw new Error('Use ln(x) for the natural log, or log_10(x) for base 10.');
+          this.next();
+          const base = this.parseAtom();
+          if (!this.atOp('(')) throw new Error('Write the argument in brackets, e.g. log_10(x).');
+          return { type: 'func', name: 'log', base, arg: this.bracketed() };
+        }
+        if (FUNCTIONS.has(nm)) {
+          if (this.atOp('(')) {
+            const arg = this.bracketed();
+            return nm === 'sqrt' ? { type: 'sqrt', arg } : nm === 'abs' ? { type: 'abs', arg } : { type: 'func', name: nm, arg };
+          }
+          if (this.atOp('^') && nm !== 'sqrt' && nm !== 'abs') {
+            this.next();
+            const exp = this.parseExponent();
+            const isNegOne = exp.type === 'neg' && exp.arg.type === 'num' && exp.arg.value === '1';
+            if (isNegOne && INVERSE_MAP[nm] && this.atOp('(')) {
+              return { type: 'func', name: INVERSE_MAP[nm], arg: this.bracketed() };
+            }
+            if (this.atOp('(')) {
+              return { type: 'pow', base: { type: 'func', name: nm, arg: this.bracketed() }, exp };
+            }
+          }
+          throw new Error('Write the function with brackets, e.g. ' + nm + '(x).');
+        }
+        return { type: 'ident', name: nm };
+      }
+      if (x.type === 'op' && x.value === '(') return { type: 'group', inner: this.bracketed() };
+      throw new Error(friendlyError(x));
+    }
+  }
+
+  // brackets inside a fraction part or an exponent are already grouped by the layout:  e^(2x) -> e^{2x}
+  function unwrap(n) { while (n.type === 'group') n = n.inner; return n; }
+  function identTex(n) { return GREEK.has(n) ? '\\' + n + ' ' : (n.length === 1 ? n : '\\mathit{' + n + '}'); }
+  function funcTex(n, b) { const f = TRIG[n] || ('\\operatorname{' + n + '} '); return b ? f + '_{' + toLatex(b) + '}' : f; }
+  function mulTex(l, r, implicit) {
+    const ls = toLatex(l), rs = toLatex(r);
+    if (implicit) {
+      if (l.type === 'num' || l.type === 'ident' || l.type === 'group' || l.type === 'sqrt') return ls + rs;
+    } else if (l.type === 'num' && (r.type === 'ident' || r.type === 'group' || r.type === 'sqrt' || r.type === 'func')) {
+      return ls + rs;
+    }
+    return ls + '\\cdot ' + rs;
+  }
+  function toLatex(n) {
+    switch (n.type) {
+      case 'num':   return n.value;
+      case 'ident': return identTex(n.name);
+      case 'group': return '\\left(' + toLatex(n.inner) + '\\right)';
+      case 'neg':   return '-' + toLatex(n.arg);
+      case 'sqrt':  return '\\sqrt{' + toLatex(n.arg) + '}';
+      case 'abs':   return '\\left|' + toLatex(n.arg) + '\\right|';
+      case 'sub':   return toLatex(n.base) + '_{' + toLatex(n.sub) + '}';
+      case 'pow': {
+        let baseStr;
+        if (n.base.type === 'func') baseStr = funcTex(n.base.name, n.base.base) + '\\left(' + toLatex(n.base.arg) + '\\right)';
+        else if (n.base.type === 'pow') baseStr = '\\left(' + toLatex(n.base) + '\\right)';   // no double superscripts
+        else baseStr = toLatex(n.base);
+        return baseStr + '^{' + toLatex(unwrap(n.exp)) + '}';
+      }
+      case 'bin':
+        if (n.op === '/') return '\\frac{' + toLatex(unwrap(n.left)) + '}{' + toLatex(unwrap(n.right)) + '}';
+        if (n.op === '*') return mulTex(n.left, n.right, n.implicit === true);
+        return toLatex(n.left) + n.op + toLatex(n.right);
+      case 'func':  return funcTex(n.name, n.base) + '\\left(' + toLatex(n.arg) + '\\right)';
+    }
+    throw new Error('Cannot render node type: ' + n.type);
+  }
+
+  return function convert(src) {
+    if (src.length > MAX_LEN) throw new Error('That answer is too long.');
+    const parser = new Parser(tokenize(src));
+    const ast = parser.parseExpr();
+    if (parser.p < parser.t.length) throw new Error(friendlyError(parser.t[parser.p]));
+    return toLatex(ast);
+  };
+})();
+
+let checking = false;                       // a typed answer is being sent to the server
+const selfCheckOnly = new Set();            // typed problems the server couldn't mark -> self-marking
+let fiPreviewTimer = null;
+let fiHelpBuilt = false;
+
+function isTyped(p) { return !!p && p.answer_mode === 'typed' && !selfCheckOnly.has(p.problem_id); }
+
+function typedAnswerHtml() {
+  return `
+        <div class="typed-answer" id="typedAnswer">
+          <label class="fi-label" for="answerInput">Your answer</label>
+          <input type="text" id="answerInput" class="fi-input" autocomplete="off" autocorrect="off"
+                 autocapitalize="off" spellcheck="false" enterkeyhint="done"
+                 placeholder="e.g. (x^2+2*x)/(x+1)^2">
+          <div class="fi-preview" id="answerPreview"><span class="fi-placeholder">Your answer will appear here…</span></div>
+          <div class="fi-error" id="answerError" role="alert"></div>
+          <button type="button" class="fi-help-link" id="fiHelpBtn">Formula input help</button>
+          <div id="typedResultSlot"></div>
+        </div>`;
+}
+
+function setTypedError(msg) {
+  const el = document.getElementById('answerError');
+  if (el) el.textContent = msg || '';
+}
+
+function updateTypedPreview() {
+  const input = document.getElementById('answerInput');
+  const prev  = document.getElementById('answerPreview');
+  const btn   = document.getElementById('checkBtn');
+  if (!input || !prev) return;
+  const placeholder = '<span class="fi-placeholder">Your answer will appear here…</span>';
+  setTypedError('');
+  if (!input.value.trim()) { prev.innerHTML = placeholder; if (btn) btn.disabled = true; return; }
+  let tex;
+  try { tex = asciiToLatex(input.value); }
+  catch (e) { prev.innerHTML = '<span class="fi-placeholder">…</span>'; setTypedError(e.message); if (btn) btn.disabled = true; return; }
+  if (btn) btn.disabled = false;
+  try { prev.replaceChildren(latexToNode(tex, false)); }
+  catch (_) { prev.textContent = input.value; }
+}
+
+function wireTypedAnswer() {
+  const input = document.getElementById('answerInput');
+  if (!input) return;
+  input.addEventListener('input', () => { clearTimeout(fiPreviewTimer); fiPreviewTimer = setTimeout(updateTypedPreview, 120); });
+  input.addEventListener('keydown', e => {
+    if (e.key === 'Enter' && !e.isComposing) {
+      e.preventDefault();
+      const b = document.getElementById('checkBtn');
+      if (b && !b.disabled) submitTypedAnswer();
+    }
+  });
+  document.getElementById('fiHelpBtn')?.addEventListener('click', openFormulaHelp);
+  document.getElementById('checkBtn')?.addEventListener('click', submitTypedAnswer);
+  document.getElementById('giveUpBtn')?.addEventListener('click', giveUp);
+  // On phones, focusing straight away would pop the keyboard over the question
+  if (!window.matchMedia('(pointer: coarse)').matches) input.focus();
+}
+
+function setTypedBusy(busy) {
+  ['answerInput', 'checkBtn', 'giveUpBtn', 'anotherBtn'].forEach(id => {
+    const el = document.getElementById(id);
+    if (el) el.disabled = busy;
+  });
+  if (!busy) updateTypedPreview();          // re-enables Check only when the answer is valid
+}
+
+function resumeTimer() {
+  clearInterval(timerInterval);
+  timerInterval = setInterval(() => { timerSeconds++; updateTimer(); }, 1000);
+}
+
+// Everything that happens in the browser once an attempt has a result (shared with recordAttempt)
+function applyAttemptLocally(correct, studentId) {
+  const record = {
+    student_id:   studentId,
+    problem_id:   currentProblem.problem_id,
+    topic:        currentProblem.topic,
+    difficulty:   currentProblem.difficulty,
+    correct:      correct ? 1 : 0,
+    hints_used:   hintsShown,
+    time_seconds: timerSeconds,
+    timestamp:    new Date().toISOString()
+  };
+  attempts.push(record);
+  if (correct) sessionCorrect++;
+  updateStats();
+  showFeedback(correct);
+
+  // Swap action buttons to show answer / next
+  const actionRow = document.querySelector('.action-row');
+  if (actionRow) {
+    actionRow.innerHTML = `
+      <button class="btn" id="showAnswerBtn">Show answer</button>
+      <button class="btn btn-next" id="nextBtn">Next problem</button>`;
+    document.getElementById('nextBtn').addEventListener('click', loadNextProblem);
+    document.getElementById('showAnswerBtn').addEventListener('click', toggleAnswer);
+  }
+  renderLog();
+  return record;
+}
+
+function finishTyped(data, studentId) {
+  stopTimer();
+  answered = true;
+  const correct = data.status === 'correct';
+  applyAttemptLocally(correct, studentId);
+
+  const input = document.getElementById('answerInput');
+  if (input) input.readOnly = true;
+  const helpBtn = document.getElementById('fiHelpBtn');
+  if (helpBtn) helpBtn.style.display = 'none';
+
+  const slot = document.getElementById('typedResultSlot');
+  if (slot) {
+    const box = document.createElement('div');
+    box.className = 'typed-result ' + (correct ? 'correct' : 'incorrect');
+    box.textContent = data.status === 'gave_up' ? 'Answer revealed — counted as incorrect.'
+                    : correct ? '✓ Correct'
+                    : '✗ Not quite — compare your answer with the worked answer below.';
+    if (data.note) {
+      const note = document.createElement('span');
+      note.className = 'typed-note';
+      note.textContent = data.note;
+      box.appendChild(note);
+    }
+    slot.replaceChildren(box);
+  }
+
+  const statusEl = document.getElementById('saveStatus');
+  if (statusEl) {
+    if (data.logged) { statusEl.textContent = `Saved (attempt #${data.attempt_id})`; statusEl.className = 'save-status saved'; }
+    else             { statusEl.textContent = 'Test mode — not saved';               statusEl.className = 'save-status'; }
+  }
+
+  if (!correct) {                            // learning moment: show the worked answer straight away
+    showingAnswer = true;
+    renderAllMath();
+    const sb = document.getElementById('showAnswerBtn');
+    if (sb) sb.textContent = 'Hide answer';
+  }
+}
+
+// The server can't mark this one automatically: show the usual buttons and let the student self-mark
+function fallbackToSelfCheck(p) {
+  selfCheckOnly.add(p.problem_id);
+  checking = false;
+  render();
+  resumeTimer();
+  const statusEl = document.getElementById('saveStatus');
+  if (statusEl) {
+    statusEl.textContent = "This one can't be checked automatically — show the answer and mark yourself.";
+    statusEl.className = 'save-status';
+  }
+}
+
+async function postCheck(body) {
+  const res = await fetch(`${SERVER_URL}/check`, {
+    method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify(body)
+  });
+  if (!res.ok) throw new Error('HTTP ' + res.status);
+  return res.json();
+}
+
+async function submitTypedAnswer() {
+  if (checking || answered || !currentProblem) return;
+  const input = document.getElementById('answerInput');
+  if (!input) return;
+  const text = input.value;
+  try { asciiToLatex(text); } catch (e) { setTypedError(e.message); return; }   // never send an invalid formula
+
+  const p = currentProblem;
+  checking = true;
+  setTypedBusy(true);
+  stopTimer();
+  const studentId = await resolveStudentId();
+  const seconds = timerSeconds, hints = hintsShown;
+
+  let data;
+  try {
+    data = await postCheck({ student_id: studentId, problem_id: p.problem_id, answer: text, hints_used: hints, time_seconds: seconds });
+  } catch (err) {
+    checking = false;
+    if (currentProblem === p) {
+      setTypedBusy(false); resumeTimer();
+      setTypedError("Couldn't reach the server to check your answer. Check your connection and try again.");
+    }
+    return;
+  }
+  checking = false;
+  if (currentProblem !== p) return;           // the student moved on while we waited
+  if (data.status === 'invalid')     { setTypedBusy(false); resumeTimer(); setTypedError(data.message || 'That answer is not valid.'); return; }
+  if (data.status === 'unavailable') { fallbackToSelfCheck(p); return; }
+  finishTyped(data, studentId);
+}
+
+async function giveUp() {
+  if (checking || answered || !currentProblem) return;
+  const p = currentProblem;
+  checking = true;
+  setTypedBusy(true);
+  stopTimer();
+  const studentId = await resolveStudentId();
+  const seconds = timerSeconds, hints = hintsShown;
+  let data;
+  try {
+    data = await postCheck({ student_id: studentId, problem_id: p.problem_id, give_up: true, hints_used: hints, time_seconds: seconds });
+  } catch (err) {
+    checking = false;
+    if (currentProblem === p) {
+      setTypedBusy(false); resumeTimer();
+      setTypedError("Couldn't reach the server. Check your connection and try again.");
+    }
+    return;
+  }
+  checking = false;
+  if (currentProblem !== p) return;
+  finishTyped(data, studentId);
+}
+
+// ── Formula input help ──
+function buildFormulaHelp() {
+  document.querySelectorAll('#fiHelp [data-ex]').forEach(el => {
+    const ex = el.getAttribute('data-ex');
+    el.textContent = '';
+    const code = document.createElement('code');
+    code.className = 'fi-code';
+    code.textContent = ex;
+    el.appendChild(code);
+    el.appendChild(document.createTextNode(' gives '));
+    try { el.appendChild(latexToNode(asciiToLatex(ex), false)); } catch (_) { /* leave the plain text */ }
+  });
+  fiHelpBuilt = true;
+}
+function openFormulaHelp() {
+  const m = document.getElementById('fiHelp');
+  if (!m) return;
+  if (!fiHelpBuilt) buildFormulaHelp();
+  m.classList.add('open');
+}
+function closeFormulaHelp() { document.getElementById('fiHelp')?.classList.remove('open'); }
+document.addEventListener('click', e => {
+  if (e.target.id === 'fiHelp' || e.target.closest('[data-fi-close]')) closeFormulaHelp();
+});
+document.addEventListener('keydown', e => { if (e.key === 'Escape') closeFormulaHelp(); });
+
 function render() {
   const main = document.getElementById('mainArea');
   const pool = getPool();
@@ -726,13 +1358,24 @@ function render() {
 
   const p          = currentProblem;
   const topicLabel = TOPIC_LABELS[p.topic] || p.topic;
-  const hintTexts  = p.hint ? [p.hint] : [];
+  const hintTexts  = p.hint ? [p.hint] : [];  // single hint field now, kept as an array so the rest of the display/render logic below (built for N hints) needs no further changes
 
+  // Build action buttons HTML
   let actionsHtml = '';
   if (!answered) {
     const canHint = hintsShown < hintTexts.length;
     const hintLabel = canHint ? 'Show hint' : 'Hint shown';
-    actionsHtml = `
+    if (isTyped(p)) {
+      // typed answer: Check / hint / give up (no Correct-Incorrect self-marking)
+      actionsHtml = `
+      <button class="btn btn-check" id="checkBtn" disabled>Check answer</button>
+      <button class="btn" id="hintBtn" ${!canHint ? 'disabled' : ''}>
+        ${hintLabel}
+      </button>
+      <button class="btn" id="giveUpBtn">Give up</button>
+      <button class="btn btn-another" id="anotherBtn">Another question</button>`;
+    } else {
+      actionsHtml = `
       <button class="btn" id="hintBtn" ${!canHint ? 'disabled' : ''}>
         ${hintLabel}
       </button>
@@ -740,12 +1383,14 @@ function render() {
       <button class="btn btn-incorrect" id="incorrectBtn">Incorrect</button>
       <button class="btn btn-correct"   id="correctBtn">Correct</button>
       <button class="btn btn-another" id="anotherBtn">Another question</button>`;
+    }
   } else {
     actionsHtml = `
       <button class="btn" id="showAnswerBtn">${showingAnswer ? 'Hide answer' : 'Show answer'}</button>
       <button class="btn btn-next" id="nextBtn">Next problem</button>`;
   }
 
+  // Scaffold the card — LaTeX containers are empty divs, filled after injection
   main.innerHTML = `
     <div class="card-wrap">
       <div class="progress-meta">
@@ -765,6 +1410,8 @@ function render() {
 
         ${p.image ? `<div class="problem-figure"><img src="${SERVER_URL}${p.image}" alt="Diagram for problem ${p.problem_id}" loading="lazy" onerror="this.parentNode.style.display='none'"></div>` : ''}
 
+        ${isTyped(p) && !answered ? typedAnswerHtml() : ''}
+
         <div class="timer">
           <span id="timerDisplay">0:00</span>
         </div>
@@ -779,23 +1426,27 @@ function render() {
     <div class="log-wrap" id="logWrap"></div>
   `;
 
+  // Attach button events
   document.getElementById('hintBtn')?.addEventListener('click', showHint);
   document.getElementById('correctBtn')?.addEventListener('click',   () => recordAttempt(true));
   document.getElementById('incorrectBtn')?.addEventListener('click', () => recordAttempt(false));
   document.getElementById('nextBtn')?.addEventListener('click', loadNextProblem);
   document.getElementById('showAnswerBtn')?.addEventListener('click', toggleAnswer);
   document.getElementById('anotherBtn')?.addEventListener('click', loadNextProblem);
+  wireTypedAnswer();
 
   renderLog();
 
+  // Now render all LaTeX — MathJax is ready by the time the user sees a problem
   renderAllMath();
 }
 
-// Render card math
+// ── Render all math in the current card ───────────────────────────────────
 function renderAllMath() {
   const p = currentProblem;
   if (!p) return;
 
+  // Problem statement — split on ||| (safe delimiter replacing LaTeX \\ line breaks)
   const stmtEl = document.getElementById('mathStatement');
   if (stmtEl) {
     stmtEl.innerHTML = '';
@@ -810,6 +1461,7 @@ function renderAllMath() {
     });
   }
 
+  // Hints
   const hintTexts = p.hint ? [p.hint] : [];
   const hintsArea = document.getElementById('hintsArea');
   if (hintsArea) {
@@ -825,6 +1477,7 @@ function renderAllMath() {
     }
   }
 
+  // Answer + steps
   if (showingAnswer) {
     const answerArea = document.getElementById('answerArea');
     if (!answerArea) return;
@@ -840,8 +1493,10 @@ function renderAllMath() {
     h4.textContent = 'Answer';
     box.appendChild(h4);
 
+    // Answer latex
     box.appendChild(latexToNode(p.answer_latex, true));
 
+    // Steps
     if (steps.length) {
       const stepsList = document.createElement('div');
       stepsList.className = 'steps-list';
@@ -879,13 +1534,14 @@ function renderAllMath() {
   }
 }
 
-// Hint
+// ── Hint ──────────────────────────────────────────────────────────────────
 function showHint() {
   const hintTexts = currentProblem.hint ? [currentProblem.hint] : [];
   if (hintsShown < hintTexts.length) {
     hintsShown++;
     sessionHints++;
     updateStats();
+    // Re-render hints without rebuilding the whole card
     const hintsArea = document.getElementById('hintsArea');
     if (hintsArea) {
       const div = document.createElement('div');
@@ -896,6 +1552,7 @@ function showHint() {
       div.appendChild(document.createTextNode(hintTexts[hintsShown - 1]));
       hintsArea.appendChild(div);
     }
+    // Update hint button
     const hintBtn = document.getElementById('hintBtn');
     if (hintBtn) {
       hintBtn.textContent = 'Hint shown';
@@ -911,13 +1568,19 @@ function toggleAnswer() {
   renderAllMath();
 }
 
-// Student identity
+// ── Persistent student identity ─────────────────────────────────────────────
+// Saved to localStorage so the same student is recognised across sessions —
+// closing the tab and coming back later, or practicing over several days,
+// still counts as one person rather than a fresh guest each time.
 const STORAGE_KEY = 'calc_practice_student_id';
 
-// Test names are not saved or sent to the server.
+// Names that are for testing the site: their attempts are never sent to the server
+// and the name is never remembered between visits. (The server ignores them too.)
 const NO_LOG_IDS = ['test'];
 
-// Normalize typed names.
+// Normalise a typed name: trim, collapse extra spaces, consistent capitalisation.
+// This prevents "Ha Phan", "ha phan", and "Ha  Phan" from being treated as
+// three different students.
 function normalizeName(raw) {
   const trimmed = raw.trim().replace(/\s+/g, ' ');
   if (!trimmed) return '';
@@ -929,16 +1592,17 @@ async function resolveStudentId() {
   const typed = normalizeName(typedRaw);
 
   if (typed) {
-    // Keep test names out of local storage.
+    // A test name is session-only: remembering it would silently stop logging a real
+    // student who later uses the same (shared) browser.
     if (!NO_LOG_IDS.includes(typed)) localStorage.setItem(STORAGE_KEY, typed);
     return typed;
   }
 
-  // Reuse a saved identity.
+  // Nothing typed — reuse a previously saved identity for this browser, if any
   const stored = localStorage.getItem(STORAGE_KEY);
   if (stored) return stored;
 
-  // Get a guest ID for a first visit.
+  // First-ever visit with no typed name — get a fresh sequential guest ID
   try {
     const res = await fetch(`${SERVER_URL}/next-guest-id`);
     if (res.ok) {
@@ -949,17 +1613,17 @@ async function resolveStudentId() {
       return data.guest_id;
     }
   } catch (err) {
-    // Fall back to a local guest label.
+    // Server offline — fall back to an unsaved local label
   }
 
   return 'guest_offline';
 }
 
-// Restore a saved identity.
+// Pre-fill the name field on page load if this browser already has a saved identity.
 function restoreSavedIdentity() {
   const stored = localStorage.getItem(STORAGE_KEY);
   const input = document.getElementById('studentId');
-  if (stored && NO_LOG_IDS.includes(stored)) {
+  if (stored && NO_LOG_IDS.includes(stored)) {   // left over from an earlier test session
     localStorage.removeItem(STORAGE_KEY);
     return;
   }
@@ -973,7 +1637,7 @@ function isTestUser() {
   return !!input && NO_LOG_IDS.includes(normalizeName(input.value));
 }
 
-// Clear the saved identity.
+// Let a student on a shared device switch to a different identity.
 function clearSavedIdentity() {
   localStorage.removeItem(STORAGE_KEY);
   const input = document.getElementById('studentId');
@@ -983,41 +1647,16 @@ function clearSavedIdentity() {
   }
 }
 
-// Record attempt
+// ── Record attempt & POST ─────────────────────────────────────────────────
 async function recordAttempt(correct) {
   if (!currentProblem || answered) return;
   stopTimer();
   answered = true;
 
   const studentId = await resolveStudentId();
-  const record = {
-    student_id:   studentId,
-    problem_id:   currentProblem.problem_id,
-    topic:        currentProblem.topic,
-    difficulty:   currentProblem.difficulty,
-    correct:      correct ? 1 : 0,
-    hints_used:   hintsShown,
-    time_seconds: timerSeconds,
-    timestamp:    new Date().toISOString()
-  };
-  attempts.push(record);
-  if (correct) sessionCorrect++;
-  updateStats();
-  showFeedback(correct);
+  const record = applyAttemptLocally(correct, studentId);
 
-  // Switch to answer and next buttons.
-  const actionRow = document.querySelector('.action-row');
-  if (actionRow) {
-    actionRow.innerHTML = `
-      <button class="btn" id="showAnswerBtn">Show answer</button>
-      <button class="btn btn-next" id="nextBtn">Next problem</button>`;
-    document.getElementById('nextBtn').addEventListener('click', loadNextProblem);
-    document.getElementById('showAnswerBtn').addEventListener('click', toggleAnswer);
-  }
-
-  renderLog();
-
-  // Save the attempt.
+  // POST to Flask server
   const statusEl = document.getElementById('saveStatus');
   if (NO_LOG_IDS.includes(studentId)) {
     if (statusEl) {
@@ -1103,7 +1742,7 @@ function exportCSV() {
   a.click();
 }
 
-// Load server data
+// ── Fetch problems and topics from the server ─────────────────────────────
 async function loadData() {
   const main = document.getElementById('mainArea');
   main.innerHTML = `<div class="empty-state"><p>Loading problems…</p></div>`;
@@ -1141,7 +1780,7 @@ async function loadData() {
   }
 }
 
-// Initialize
+// ── Init: fetch data, wait for MathJax, then start ────────────────────────
 async function init() {
   restoreSavedIdentity();
   updateSwitchIdentityVisibility();
@@ -1179,5 +1818,53 @@ function updateSwitchIdentityVisibility() {
 
 init();
 </script>
+
+<!-- Formula input help -->
+<div class="fi-modal" id="fiHelp" role="dialog" aria-modal="true" aria-labelledby="fiHelpTitle">
+  <div class="fi-dialog">
+    <div class="fi-dialog-head">
+      <h4 id="fiHelpTitle">Formula input help</h4>
+      <button type="button" class="fi-close" data-fi-close aria-label="Close">&times;</button>
+    </div>
+    <div class="fi-dialog-body">
+      <div class="fi-rules">
+        <strong>How your answer is marked</strong>
+        <ul>
+          <li>Any correct form is accepted: <span class="fi-code">x(x+2)</span> and <span class="fi-code">x^2+2x</span> are the same answer.</li>
+          <li>Give exact answers (like <span class="fi-code">sqrt(2)/2</span> or <span class="fi-code">5*pi/3</span>). A decimal is accepted only if it is correct to 3 significant figures.</li>
+          <li>For an integral, include <span class="fi-code">+C</span>.</li>
+          <li>Write functions with brackets: <span class="fi-code">sin(x)</span>, <span class="fi-code">ln(x)</span>. Use <span class="fi-code">abs(x)</span> for |x|, for example <span class="fi-code">ln(abs(x))</span> for ln|x|.</li>
+        </ul>
+      </div>
+      <table class="fi-table">
+        <thead><tr><th>Type</th><th>Meaning</th><th>What to type</th></tr></thead>
+        <tbody>
+          <tr><th scope="row">Numbers</th><td>Whole numbers, fractions, decimals</td>
+              <td><span class="fi-ex" data-ex="2520"></span><span class="fi-ex" data-ex="2/3"></span><span class="fi-ex" data-ex="3.14"></span></td></tr>
+          <tr><th scope="row">Operators</th><td><span class="fi-code">+ &minus; * /</span> for add, subtract, multiply, divide. The <span class="fi-code">*</span> can be left out: <span class="fi-code">2x</span> means <span class="fi-code">2*x</span>.</td>
+              <td><span class="fi-ex" data-ex="(x+2*y)/(x-1)"></span><span class="fi-ex" data-ex="2x+1"></span></td></tr>
+          <tr><th scope="row">Powers</th><td><span class="fi-code">^</span> raises to a power. Use brackets for longer powers.</td>
+              <td><span class="fi-ex" data-ex="x^2"></span><span class="fi-ex" data-ex="x^(n+1)"></span><span class="fi-ex" data-ex="x^(-2/3)"></span></td></tr>
+          <tr><th scope="row">Brackets</th><td>Brackets group things, as in normal maths.</td>
+              <td><span class="fi-ex" data-ex="(2+3)*2"></span><span class="fi-ex" data-ex="1/(2*sqrt(x))"></span></td></tr>
+          <tr><th scope="row">Subscripts</th><td><span class="fi-code">_</span> after a variable</td>
+              <td><span class="fi-ex" data-ex="v_0*t"></span></td></tr>
+          <tr><th scope="row">Constants</th><td><span class="fi-code">e</span> and <span class="fi-code">pi</span></td>
+              <td><span class="fi-ex" data-ex="e^(2x)"></span><span class="fi-ex" data-ex="5*pi/3"></span></td></tr>
+          <tr><th scope="row">Functions</th><td><span class="fi-code">abs</span>, <span class="fi-code">sqrt</span>, <span class="fi-code">ln</span> (natural log), <span class="fi-code">log_10</span> (base 10), <span class="fi-code">exp</span></td>
+              <td><span class="fi-ex" data-ex="abs(x+y)"></span><span class="fi-ex" data-ex="sqrt(x^2-1)"></span><span class="fi-ex" data-ex="ln(x)"></span><span class="fi-ex" data-ex="log_10(x)"></span></td></tr>
+          <tr><th scope="row">Trigonometry</th><td><span class="fi-code">sin cos tan sec csc cot</span> (radians). A power goes after the name.</td>
+              <td><span class="fi-ex" data-ex="sin(4x+y)"></span><span class="fi-ex" data-ex="sin^2(x)"></span><span class="fi-ex" data-ex="sec^2(2x)"></span></td></tr>
+          <tr><th scope="row">Inverse trig</th><td><span class="fi-code">arcsin arccos arctan</span> or the <span class="fi-code">^-1</span> form</td>
+              <td><span class="fi-ex" data-ex="arctan(x^2/3)"></span><span class="fi-ex" data-ex="tan^-1(x)"></span></td></tr>
+          <tr><th scope="row">Greek</th><td>Spell the name out</td>
+              <td><span class="fi-ex" data-ex="2*theta"></span></td></tr>
+        </tbody>
+      </table>
+    </div>
+    <div class="fi-dialog-foot"><button type="button" class="btn" data-fi-close>Close</button></div>
+  </div>
+</div>
+
 </body>
 </html>
